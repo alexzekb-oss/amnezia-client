@@ -16,13 +16,14 @@ class SiteListSubscriptionController : public QObject
 
 public:
     explicit SiteListSubscriptionController(SecureAppSettingsRepository *settings, QObject *parent = nullptr,
-                                            QNetworkAccessManager *network = nullptr);
+                                            QNetworkAccessManager *network = nullptr, int index = 0);
 
     QVariantMap status() const;
     void refresh(const QString &source);
     void confirm();
     void discard();
     void unsubscribe();
+    void setEnabled(bool enabled);
     void setAutomatic(bool enabled);
     void checkForUpdates();
 
@@ -38,6 +39,7 @@ private:
 
     SecureAppSettingsRepository *m_settings;
     QNetworkAccessManager *m_network;
+    const int m_index;
     QNetworkReply *m_reply = nullptr;
     amnezia::RouteMode m_mode;
     QVariantMap m_current;

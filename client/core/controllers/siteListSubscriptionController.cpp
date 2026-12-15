@@ -90,8 +90,8 @@ namespace
 }
 
 SiteListSubscriptionController::SiteListSubscriptionController(SecureAppSettingsRepository *settings, QObject *parent,
-                                                               QNetworkAccessManager *network)
-    : QObject(parent), m_settings(settings), m_network(network)
+                                                               QNetworkAccessManager *network, int index)
+    : QObject(parent), m_settings(settings), m_network(network), m_index(index)
 {
     connect(settings, &SecureAppSettingsRepository::routeModeChanged, this, &SiteListSubscriptionController::reset);
     connect(settings, &SecureAppSettingsRepository::settingsCleared, this, &SiteListSubscriptionController::reset);
@@ -109,7 +109,7 @@ void SiteListSubscriptionController::reset()
         reply->abort();
     }
     m_mode = m_settings->routeMode();
-    m_current = m_settings->siteSubscription(m_mode);
+    m_current = m_settings->siteSubscription(m_mode, m_index);
     m_pending.clear();
     m_error.clear();
     emit changed();
@@ -119,7 +119,8 @@ void SiteListSubscriptionController::reset()
 QVariantMap SiteListSubscriptionController::status() const
 {
     const auto &display = m_pending.isEmpty() ? m_current : m_pending;
-    return { { "url", m_current.value("url").toString() },
+    return { { "enabled", m_current.value("enabled", true).toBool() },
+             { "url", m_current.value("url").toString() },
              { "automatic", m_current.value("automatic").toBool() },
              { "checked", m_current.value("checked").toDateTime().toLocalTime() },
              { "count", display.value("prefixes").toStringList().size() },
@@ -133,7 +134,7 @@ QVariantMap SiteListSubscriptionController::status() const
 void SiteListSubscriptionController::checkForUpdates()
 {
     m_timer.stop();
-    if (!m_current.value("automatic").toBool() || !m_settings->isSitesSplitTunnelingEnabled() || m_reply
+    if (!m_current.value("enabled", true).toBool() || !m_current.value("automatic").toBool() || !m_settings->isSitesSplitTunnelingEnabled() || m_reply
         || !m_pending.isEmpty()) {
         return;
     }
@@ -236,6 +237,7 @@ void SiteListSubscriptionController::finish(QNetworkReply *reply, const QUrl &ur
                             { "prefixes", QStringList(next.cbegin(), next.cend()) },
                             { "etag", reply->rawHeader("ETag") },
                             { "checked", now },
+                            { "enabled", m_current.value("enabled", true).toBool() },
                             { "automatic", !newSource && m_current.value("automatic").toBool() },
                             { "added", added.size() },
                             { "removed", removed.size() } };
@@ -258,7 +260,25 @@ void SiteListSubscriptionController::fail(const QString &message)
 
 void SiteListSubscriptionController::save(const QVariantMap &subscription)
 {
-    m_settings->setSiteSubscription(m_mode, subscription);
+    QSet<QString> combined;
+    for (int i = 0; i < SecureAppSettingsRepository::maxSubscriptions; ++i) {
+        const auto other = i == m_index ? subscription : m_settings->siteSubscription(m_mode, i);
+        if (i != m_index && other.value("url") == subscription.value("url")) {
+            m_pending.clear();
+            fail(tr("This source is already subscribed."));
+            return;
+        }
+        if (other.value("enabled", true).toBool()) {
+            const auto prefixes = other.value("prefixes").toStringList();
+            combined.unite(QSet<QString>(prefixes.cbegin(), prefixes.cend()));
+        }
+    }
+    if (combined.size() > maxPrefixes || addressCount(combined) >= (quint64(1) << 32)) {
+        m_pending.clear();
+        fail(tr("The combined lists exceed the routing limit."));
+        return;
+    }
+    m_settings->setSiteSubscription(m_mode, subscription, m_index);
     m_current = subscription;
     discard();
 }
@@ -280,8 +300,17 @@ void SiteListSubscriptionController::discard()
 
 void SiteListSubscriptionController::unsubscribe()
 {
-    m_settings->setSiteSubscription(m_mode, { });
+    m_settings->setSiteSubscription(m_mode, { }, m_index);
     reset();
+}
+
+void SiteListSubscriptionController::setEnabled(bool enabled)
+{
+    if (!m_current.isEmpty() && !m_reply && m_pending.isEmpty()) {
+        auto current = m_current;
+        current.insert("enabled", enabled);
+        save(current);
+    }
 }
 
 void SiteListSubscriptionController::setAutomatic(bool enabled)

@@ -10,14 +10,15 @@
 
 IpSplitTunnelingUiController::IpSplitTunnelingUiController(IpSplitTunnelingController *ipSplitTunnelingController,
                                                            IpSplitTunnelingModel *ipSplitTunnelingModel,
-                                                           SiteListSubscriptionController *subscription, QObject *parent)
+                                                           const QList<SiteListSubscriptionController *> &subscriptions, QObject *parent)
     : QObject(parent),
-      m_subscription(subscription),
+      m_subscriptions(subscriptions),
       m_ipSplitTunnelingController(ipSplitTunnelingController),
       m_ipSplitTunnelingModel(ipSplitTunnelingModel)
 {
-    connect(m_subscription, &SiteListSubscriptionController::changed, this,
-            &IpSplitTunnelingUiController::subscriptionChanged);
+    for (auto *subscription : m_subscriptions) {
+        connect(subscription, &SiteListSubscriptionController::changed, this, &IpSplitTunnelingUiController::subscriptionChanged);
+    }
     m_ipSplitTunnelingModel->updateModel(m_ipSplitTunnelingController->getCurrentSites());
 }
 
@@ -96,32 +97,60 @@ void IpSplitTunnelingUiController::updateModel()
     m_ipSplitTunnelingModel->updateModel(m_ipSplitTunnelingController->getCurrentSites());
 }
 
-QVariantMap IpSplitTunnelingUiController::subscription() const
+QVariantList IpSplitTunnelingUiController::subscriptions() const
 {
-    return m_subscription->status();
+    QVariantList states;
+    bool showNew = true;
+    for (auto *subscription : m_subscriptions) {
+        auto state = subscription->status();
+        const bool empty = state.value("url").toString().isEmpty();
+        state.insert("visible", !empty || showNew);
+        if (empty) {
+            showNew = false;
+        }
+        states.append(state);
+    }
+    return states;
 }
 
-void IpSplitTunnelingUiController::refreshSubscription(const QString &url)
+void IpSplitTunnelingUiController::refreshSubscription(int index, const QString &url)
 {
-    m_subscription->refresh(url);
+    if (auto *subscription = m_subscriptions.value(index)) {
+        subscription->refresh(url);
+    }
 }
 
-void IpSplitTunnelingUiController::confirmSubscription()
+void IpSplitTunnelingUiController::confirmSubscription(int index)
 {
-    m_subscription->confirm();
+    if (auto *subscription = m_subscriptions.value(index)) {
+        subscription->confirm();
+    }
 }
 
-void IpSplitTunnelingUiController::discardSubscription()
+void IpSplitTunnelingUiController::discardSubscription(int index)
 {
-    m_subscription->discard();
+    if (auto *subscription = m_subscriptions.value(index)) {
+        subscription->discard();
+    }
 }
 
-void IpSplitTunnelingUiController::unsubscribe()
+void IpSplitTunnelingUiController::unsubscribe(int index)
 {
-    m_subscription->unsubscribe();
+    if (auto *subscription = m_subscriptions.value(index)) {
+        subscription->unsubscribe();
+    }
 }
 
-void IpSplitTunnelingUiController::setSubscriptionAutomatic(bool enabled)
+void IpSplitTunnelingUiController::setSubscriptionAutomatic(int index, bool enabled)
 {
-    m_subscription->setAutomatic(enabled);
+    if (auto *subscription = m_subscriptions.value(index)) {
+        subscription->setAutomatic(enabled);
+    }
+}
+
+void IpSplitTunnelingUiController::setSubscriptionEnabled(int index, bool enabled)
+{
+    if (auto *subscription = m_subscriptions.value(index)) {
+        subscription->setEnabled(enabled);
+    }
 }

@@ -118,14 +118,20 @@ QVariantMap SecureAppSettingsRepository::manualVpnSites(RouteMode mode) const
     return value("Conf/" + routeModeString(mode)).toMap();
 }
 
-QVariantMap SecureAppSettingsRepository::siteSubscription(RouteMode mode) const
-{
-    return value("Conf/siteSubscription/" + routeModeString(mode)).toMap();
-}
-
-void SecureAppSettingsRepository::setSiteSubscription(RouteMode mode, const QVariantMap &subscription)
+static QString subscriptionKey(RouteMode mode, int index)
 {
     const QString key = "Conf/siteSubscription/" + routeModeString(mode);
+    return index == 0 ? key : key + "_" + QString::number(index);
+}
+
+QVariantMap SecureAppSettingsRepository::siteSubscription(RouteMode mode, int index) const
+{
+    return value(subscriptionKey(mode, index)).toMap();
+}
+
+void SecureAppSettingsRepository::setSiteSubscription(RouteMode mode, const QVariantMap &subscription, int index)
+{
+    const QString key = subscriptionKey(mode, index);
     if (subscription.isEmpty()) {
         m_settings->remove(key);
     } else {
@@ -136,7 +142,13 @@ void SecureAppSettingsRepository::setSiteSubscription(RouteMode mode, const QVar
 QVariantMap SecureAppSettingsRepository::vpnSites(RouteMode mode) const
 {
     auto sites = manualVpnSites(mode);
-    const auto prefixes = siteSubscription(mode).value("prefixes").toStringList();
+    QStringList prefixes;
+    for (int i = 0; i < maxSubscriptions; ++i) {
+        const auto subscription = siteSubscription(mode, i);
+        if (subscription.value("enabled", true).toBool()) {
+            prefixes.append(subscription.value("prefixes").toStringList());
+        }
+    }
     for (const auto &prefix : prefixes) {
         if (sites.contains(prefix) || (!prefix.contains('/') && sites.contains(prefix + "/32"))
             || (prefix.endsWith("/32") && sites.contains(prefix.chopped(3)))) {

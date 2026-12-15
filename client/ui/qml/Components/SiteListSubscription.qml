@@ -11,7 +11,9 @@ ColumnLayout {
     id: root
 
     readonly property var controller: IpSplitTunnelingController
-    readonly property var stateInfo: controller.subscription
+    required property int index
+    readonly property var stateInfo: controller.subscriptions[index]
+    visible: stateInfo.visible
     readonly property bool subscribed: stateInfo.url !== ""
     readonly property bool reviewing: stateInfo.preview !== ""
     property bool expanded: false
@@ -30,11 +32,12 @@ ColumnLayout {
 
     ListItemType {
         Layout.fillWidth: true
-        text: qsTr("Subnet subscription")
+        text: root.subscribed ? root.stateInfo.url.split("/")[2] : qsTr("Subnet subscription")
         subtitle: {
             if (root.stateInfo.busy) return qsTr("Checking for updates…")
             if (root.stateInfo.error) return root.stateInfo.error
             if (root.reviewing) return qsTr("Review changes")
+            if (root.subscribed && !root.stateInfo.enabled) return qsTr("Disabled")
             if (!root.subscribed) return qsTr("Add an Amnezia JSON list by URL")
             return qsTr("%1 rules · %2").arg(root.stateInfo.count)
                                        .arg(root.stateInfo.automatic ? qsTr("Daily") : qsTr("Manual"))
@@ -57,7 +60,7 @@ ColumnLayout {
             enabled: !root.stateInfo.busy
             variant: ButtonType.Text
             text: qsTr("Russian services · Lite (lib4u)")
-            onClicked: root.controller.refreshSubscription("https://github.com/lib4u/amnezia-tunneling-ru/releases/download/latest/amnezia-ip-lite.json")
+            onClicked: root.controller.refreshSubscription(root.index, "https://github.com/lib4u/amnezia-tunneling-ru/releases/download/latest/amnezia-ip-lite.json")
         }
 
         TextFieldType {
@@ -114,10 +117,19 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: root.subscribed && !root.reviewing
             enabled: !root.stateInfo.busy
+            text: qsTr("Use this list")
+            checked: root.stateInfo.enabled
+            onToggled: root.controller.setSubscriptionEnabled(root.index, checked)
+        }
+
+        SwitchType {
+            Layout.fillWidth: true
+            visible: root.subscribed && !root.reviewing
+            enabled: root.stateInfo.enabled && !root.stateInfo.busy
             text: qsTr("Update daily")
             descriptionText: qsTr("While the app is running and this mode is enabled")
             checked: root.stateInfo.automatic
-            onToggled: root.controller.setSubscriptionAutomatic(checked)
+            onToggled: root.controller.setSubscriptionAutomatic(root.index, checked)
         }
 
         ButtonType {
@@ -128,10 +140,10 @@ ColumnLayout {
             onClicked: {
                 source.textField.focus = false
                 if (root.reviewing) {
-                    root.controller.confirmSubscription()
+                    root.controller.confirmSubscription(root.index)
                     source.textField.clear()
                 } else {
-                    root.controller.refreshSubscription(root.subscribed ? root.stateInfo.url : source.textField.text)
+                    root.controller.refreshSubscription(root.index, root.subscribed ? root.stateInfo.url : source.textField.text)
                 }
             }
         }
@@ -144,23 +156,15 @@ ColumnLayout {
             text: root.reviewing ? qsTr("Cancel") : qsTr("Unsubscribe")
             onClicked: {
                 if (root.reviewing) {
-                    root.controller.discardSubscription()
+                    root.controller.discardSubscription(root.index)
                     return
                 }
                 Dialogs.askQuestion(qsTr("Unsubscribe?"), qsTr("Your own rules will be kept."),
                                     qsTr("Unsubscribe"), qsTr("Cancel"), function() {
-                    root.controller.unsubscribe()
+                    root.controller.unsubscribe(root.index)
                     source.textField.clear()
                 }, function() {})
             }
         }
-    }
-
-    H3TextType {
-        Layout.fillWidth: true
-        Layout.topMargin: 16
-        Layout.leftMargin: 16
-        visible: root.subscribed
-        text: qsTr("My rules")
     }
 }

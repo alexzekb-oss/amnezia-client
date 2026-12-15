@@ -167,13 +167,25 @@ PageType {
                 color: AmneziaStyle.color.textSecondary
             }
 
-            SiteListSubscription {
+            Repeater {
+                model: IpSplitTunnelingController.subscriptions.length
+
+                SiteListSubscription {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 16
+                    Layout.rightMargin: 16
+                    Layout.bottomMargin: 8
+                    enabled: root.pageEnabled
+                    modeName: root.routeModes[root.routeModeIndex].segmentName
+                }
+            }
+
+            H3TextType {
                 Layout.fillWidth: true
+                Layout.topMargin: 16
                 Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                Layout.bottomMargin: 8
-                enabled: root.pageEnabled
-                modeName: root.routeModes[root.routeModeIndex].segmentName
+                visible: IpSplitTunnelingController.subscriptions.some(item => item.url !== "")
+                text: qsTr("My rules")
             }
         }
 

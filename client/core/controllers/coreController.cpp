@@ -226,9 +226,12 @@ void CoreController::initControllers()
     m_serversUiController = new ServersUiController(m_serversController, m_settingsController, m_serversModel, m_containersModel, m_defaultServerContainersModel, this);
     setQmlContextProperty("ServersUiController", m_serversUiController);
 
-    auto *siteSubscription = new SiteListSubscriptionController(m_appSettingsRepository, this);
+    QList<SiteListSubscriptionController *> subscriptions;
+    for (int i = 0; i < SecureAppSettingsRepository::maxSubscriptions; ++i) {
+        subscriptions.append(new SiteListSubscriptionController(m_appSettingsRepository, this, nullptr, i));
+    }
     m_ipSplitTunnelingUiController = new IpSplitTunnelingUiController(m_ipSplitTunnelingController,
-                                                                      m_ipSplitTunnelingModel, siteSubscription, this);
+                                                                      m_ipSplitTunnelingModel, subscriptions, this);
     setQmlContextProperty("IpSplitTunnelingController", m_ipSplitTunnelingUiController);
 
     m_allowedDnsUiController = new AllowedDnsUiController(m_allowedDnsController, m_allowedDnsModel, this);

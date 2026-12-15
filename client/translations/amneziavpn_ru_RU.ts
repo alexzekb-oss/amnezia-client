@@ -5127,6 +5127,10 @@ Only one can be active at a time: VPN or local proxy</source>
 <context>
     <name>PageSettingsSplitTunneling</name>
     <message>
+        <source>My rules</source>
+        <translation>Мои правила</translation>
+    </message>
+    <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="29"/>
         <source>Cannot change split tunneling settings during active connection</source>
         <translation>Невозможно изменить настройки раздельного туннелирования во время активного соединения</translation>
@@ -7764,12 +7768,24 @@ Remove the server from the app to continue.</source>
         <translation>Ваши правила сохранятся.</translation>
     </message>
     <message>
-        <source>My rules</source>
-        <translation>Мои правила</translation>
+        <source>Use this list</source>
+        <translation>Использовать список</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Отключено</translation>
     </message>
 </context>
 <context>
     <name>SiteListSubscriptionController</name>
+    <message>
+        <source>This source is already subscribed.</source>
+        <translation>Вы уже подписаны на этот источник.</translation>
+    </message>
+    <message>
+        <source>The combined lists exceed the routing limit.</source>
+        <translation>Списки вместе превышают лимит маршрутов.</translation>
+    </message>
     <message>
         <source>Enter a direct HTTPS link to a public JSON file.</source>
         <translation>Введите прямую HTTPS-ссылку на общедоступный JSON-файл.</translation>

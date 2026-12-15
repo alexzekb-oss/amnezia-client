@@ -12,23 +12,24 @@ class IpSplitTunnelingUiController : public QObject
 {
     Q_OBJECT
 
-    Q_PROPERTY(QVariantMap subscription READ subscription NOTIFY subscriptionChanged)
+    Q_PROPERTY(QVariantList subscriptions READ subscriptions NOTIFY subscriptionChanged)
     Q_PROPERTY(int routeMode READ getRouteMode WRITE setRouteMode NOTIFY routeModeChanged)
     Q_PROPERTY(bool isSplitTunnelingEnabled READ isSplitTunnelingEnabled NOTIFY isSplitTunnelingEnabledChanged)
 
 public:
     explicit IpSplitTunnelingUiController(IpSplitTunnelingController *ipSplitTunnelingController,
                                           IpSplitTunnelingModel *ipSplitTunnelingModel,
-                                          SiteListSubscriptionController *subscription, QObject *parent = nullptr);
+                                          const QList<SiteListSubscriptionController *> &subscriptions, QObject *parent = nullptr);
 
-    QVariantMap subscription() const;
+    QVariantList subscriptions() const;
 
 public slots:
-    void refreshSubscription(const QString &url);
-    void confirmSubscription();
-    void discardSubscription();
-    void unsubscribe();
-    void setSubscriptionAutomatic(bool enabled);
+    void refreshSubscription(int index, const QString &url);
+    void confirmSubscription(int index);
+    void discardSubscription(int index);
+    void unsubscribe(int index);
+    void setSubscriptionEnabled(int index, bool enabled);
+    void setSubscriptionAutomatic(int index, bool enabled);
 
     void addSite(QString hostname);
     void removeSite(int index);
@@ -52,7 +53,7 @@ signals:
     void saveFile(const QString &fileName, const QString &data);
 
 private:
-    SiteListSubscriptionController *m_subscription;
+    const QList<SiteListSubscriptionController *> m_subscriptions;
     IpSplitTunnelingController* m_ipSplitTunnelingController;
     IpSplitTunnelingModel* m_ipSplitTunnelingModel;
 };

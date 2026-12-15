@@ -320,6 +320,34 @@ private slots:
         QCOMPARE(settings.vpnSites(direct).size(), 2);
     }
 
+    void independentSources()
+    {
+        ListNetwork network;
+        SiteListSubscriptionController first(&settings, this, &network);
+        SiteListSubscriptionController second(&settings, this, &network, 1);
+        first.refresh(source);
+        network.reply->respond(200, valid);
+        first.confirm();
+        second.refresh(source);
+        network.reply->respond(200, valid);
+        second.confirm();
+        QVERIFY(!second.status()["error"].toString().isEmpty());
+        QVERIFY(settings.siteSubscription(direct, 1).isEmpty());
+
+        second.refresh("https://example.org/other.json");
+        network.reply->respond(200, R"([{"hostname":"203.0.113.1/32"},{"hostname":"198.51.100.0/24"}])");
+        second.confirm();
+        QCOMPARE(settings.vpnSites(direct).size(), 3);
+        second.setEnabled(false);
+        QCOMPARE(settings.vpnSites(direct).size(), 2);
+        QVERIFY(!settings.vpnSites(direct).contains("198.51.100.0/24"));
+        second.setEnabled(true);
+        first.unsubscribe();
+        QCOMPARE(settings.vpnSites(direct).size(), 2);
+        QVERIFY(settings.vpnSites(direct).contains("198.51.100.0/24"));
+        QVERIFY(settings.vpnSites(viaVpn).isEmpty());
+    }
+
     void dailyUpdate()
     {
         ListNetwork network;
