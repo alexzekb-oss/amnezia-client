@@ -217,3 +217,23 @@ These three come first. Each one has been asked for repeatedly.
   say exactly what was built, run or opened, and what was not.
 - Hypotheses are settled by an experiment, not by reasoning about the code.
 - After a wrong diagnosis, remove the code it produced.
+
+## Amnezia Auto fork — owner-approved development task
+
+Work on branch amnezia-auto in alexzekb-oss/amnezia-client. The owner authorizes incremental commits and pushes to this branch for the following roadmap; this overrides the upstream commit restriction for this task only. Preserve upstream architecture and all server/config types. Never change the deployed AmneziaWG server. Target Android ARM64, Android 11+, OnePlus 15. Use Russian UI translations for new features.
+
+### Handoff status
+Baseline commit 2644c846c6f8e8bedd0b35176cb1c71e4679beb9 successfully built and signed an APK: https://github.com/alexzekb-oss/amnezia-client/actions/runs/49590080429 . Artifact amnezia-auto-arm64-test. Runtime not tested. CI .github/workflows/amnezia-auto-android.yml uses Qt 6.10.3, NDK 27.0.11718014, Java 17 and Conan 2.28.0. Temporary signing key changes each build; use persistent private signing secrets for future upgrade compatibility, never commit keys. Previous Maven 429 and missing storeFile errors resolved. Original Deploy workflow also queues; consider excluding fork branch without affecting upstream builds.
+
+No new VPN features implemented yet. Attempt to port upstream PR https://github.com/amnezia-vpn/amnezia-client/pull/3589 failed on context mismatch in client/secureQSettings.h; no partial changes committed. Inspect current source and adapt manually.
+
+### Approved roadmap, in order
+1. Port PR #3589 subnet subscriptions. HTTPS Amnezia JSON, manual refresh and daily automatic refresh while app runs; preserve last valid list, validate CIDR and size, reject default routes, review large changes. Keep personal rules separate. Candidate Russian subnet source https://github.com/lib4u/amnezia-tunneling-ru (verify raw URLs and format; prefer lite list on Android). Allow choosing routing direction, source and enable/disable. Add multiple subscriptions and deduplication. Never silently enable bypass. Explain reconnection requirements.
+2. Network profiles: per Wi-Fi SSID, mobile data and unknown Wi-Fi defaults. Actions VPN on/off or selected split routing profile. Handle Android permissions, unavailable SSID, transitions, background execution and manual override.
+3. Protected apps: selected apps require VPN, automatic connection when needed where platform permits. Foreground launch detection alone is insufficient. Investigate VpnService, always-on and lockdown constraints; test selective fail-closed behavior including service death, reboot and background traffic. Global lockdown is not equivalent to selective kill switch. Disclose unsupported combinations and never promise unverified leak protection.
+4. Actual tunnel health checks and automatic recovery: bounded probes through intended tunnel, retry/backoff, reconnect on failures, avoid loops and prevent protected traffic escaping during recovery.
+5. Domain suffix routing .ru, .рф, .su: investigate DNS-aware routing, IDNA, TTL, shared IP/CDN, encrypted DNS and IPv6. IP geolocation is not equivalent to domain routing. Implement only if reliable enough; otherwise document limitations.
+6. Event log: subscription updates, network changes, connection decisions, failures and recovery. Redact sensitive data.
+
+### Execution
+Continue through approved roadmap autonomously where feasible, starting with PR #3589. Keep changes small and modular, preserve existing manual controls. Compile and run relevant unit tests after each stage. Test malformed downloads, empty lists, large changes, persistence, offline behavior, route mode changes and Android route limits. For security features test IPv4/IPv6, DNS, background traffic, VPN disconnect, process death, reboot and handover. Record untested cases. Commit coherent changes to amnezia-auto, inspect CI, fix failures and upload ARM64 APK artifacts. Do not equate compilation with runtime verification. Ask owner only for essential decisions, credentials or physical device tests. Report commits, build links, tests and remaining blockers in Russian.
