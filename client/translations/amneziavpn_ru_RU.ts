@@ -7669,4 +7669,122 @@ Remove the server from the app to continue.</source>
         <translation>Невозможно удалить сервер во время активного соединения</translation>
     </message>
 </context>
+<context>
+    <name>SiteListSubscription</name>
+    <message>
+        <source>Subnet subscription</source>
+        <translation>Подписка на подсети</translation>
+    </message>
+    <message>
+        <source>Checking for updates…</source>
+        <translation>Проверка обновлений…</translation>
+    </message>
+    <message>
+        <source>Review changes</source>
+        <translation>Проверьте изменения</translation>
+    </message>
+    <message>
+        <source>Add an Amnezia JSON list by URL</source>
+        <translation>Добавьте список Amnezia JSON по ссылке</translation>
+    </message>
+    <message>
+        <source>%1 rules · %2</source>
+        <translation>Правил: %1 · %2</translation>
+    </message>
+    <message>
+        <source>Daily</source>
+        <translation>Ежедневно</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>Вручную</translation>
+    </message>
+    <message>
+        <source>Russian services · Lite (lib4u)</source>
+        <translation>Российские сервисы · Lite (lib4u)</translation>
+    </message>
+    <message>
+        <source>List URL</source>
+        <translation>Ссылка на список</translation>
+    </message>
+    <message>
+        <source>%1 · %2 rules (+%3 / −%4)</source>
+        <translation>%1 · Правил: %2 (+%3 / −%4)</translation>
+    </message>
+    <message>
+        <source>Last checked %1</source>
+        <translation>Последняя проверка: %1</translation>
+    </message>
+    <message>
+        <source>Check the routing direction. Lists may include foreign networks and shared services. The publisher can change which addresses use the VPN.</source>
+        <translation>Проверьте направление маршрутизации. В списке могут быть зарубежные сети и общие сервисы. Издатель может изменить набор адресов, для которых используется VPN.</translation>
+    </message>
+    <message>
+        <source>IPv4 addresses and subnets apply on the next connection. Your own rules stay separate.</source>
+        <translation>Правила IPv4 применятся при следующем подключении. Ваши правила хранятся отдельно.</translation>
+    </message>
+    <message>
+        <source>Large lists can cause VPN and system failures on Android.</source>
+        <translation>Большие списки могут вызвать сбои VPN и системы Android.</translation>
+    </message>
+    <message>
+        <source>Update daily</source>
+        <translation>Обновлять ежедневно</translation>
+    </message>
+    <message>
+        <source>While the app is running and this mode is enabled</source>
+        <translation>Пока приложение запущено и этот режим включён</translation>
+    </message>
+    <message>
+        <source>Apply list</source>
+        <translation>Применить список</translation>
+    </message>
+    <message>
+        <source>Refresh now</source>
+        <translation>Обновить сейчас</translation>
+    </message>
+    <message>
+        <source>Preview list</source>
+        <translation>Просмотреть список</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Unsubscribe</source>
+        <translation>Отписаться</translation>
+    </message>
+    <message>
+        <source>Unsubscribe?</source>
+        <translation>Отписаться?</translation>
+    </message>
+    <message>
+        <source>Your own rules will be kept.</source>
+        <translation>Ваши правила сохранятся.</translation>
+    </message>
+    <message>
+        <source>My rules</source>
+        <translation>Мои правила</translation>
+    </message>
+</context>
+<context>
+    <name>SiteListSubscriptionController</name>
+    <message>
+        <source>Enter a direct HTTPS link to a public JSON file.</source>
+        <translation>Введите прямую HTTPS-ссылку на общедоступный JSON-файл.</translation>
+    </message>
+    <message>
+        <source>Could not download the list. Check the link and connection.</source>
+        <translation>Не удалось скачать список. Проверьте ссылку и подключение.</translation>
+    </message>
+    <message>
+        <source>Expected a non-empty Amnezia JSON list of IPv4 addresses or subnets.</source>
+        <translation>Ожидается непустой список IPv4-адресов или подсетей в формате Amnezia JSON.</translation>
+    </message>
+    <message>
+        <source>Large list change. Refresh manually to review it.</source>
+        <translation>Список сильно изменился. Обновите вручную для проверки.</translation>
+    </message>
+</context>
 </TS>
