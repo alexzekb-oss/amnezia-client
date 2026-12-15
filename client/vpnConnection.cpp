@@ -461,8 +461,8 @@ void VpnConnection::appendSplitTunnelingConfig()
 
     amnezia::RouteMode routeMode = amnezia::RouteMode::VpnAllSites;
     QJsonArray sitesJsonArray;
-    if (m_appSettingsRepository->isSitesSplitTunnelingEnabled()) {
-        routeMode = m_appSettingsRepository->routeMode();
+    if (m_appSettingsRepository->connectionRouteMode() != amnezia::RouteMode::VpnAllSites) {
+        routeMode = m_appSettingsRepository->connectionRouteMode();
 
         if (allowSiteBasedSplitTunneling) {
             QStringList sites;

@@ -273,8 +273,8 @@ QJsonObject ConnectionController::createConnectionConfiguration(const QPair<QStr
         { dns.first, dns.second },
         isApiConfig,
         {
-            m_appSettingsRepository->isSitesSplitTunnelingEnabled(),
-            m_appSettingsRepository->routeMode()
+            m_appSettingsRepository->connectionRouteMode() != amnezia::RouteMode::VpnAllSites,
+            m_appSettingsRepository->connectionRouteMode()
         }
     };
 

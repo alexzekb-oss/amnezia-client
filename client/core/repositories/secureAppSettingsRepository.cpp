@@ -113,6 +113,19 @@ void SecureAppSettingsRepository::setRouteMode(RouteMode mode)
     emit routeModeChanged(mode);
 }
 
+RouteMode SecureAppSettingsRepository::connectionRouteMode() const
+{
+    if (m_profileMode != RouteMode::VpnAllSites) {
+        return m_profileMode;
+    }
+    return isSitesSplitTunnelingEnabled() ? routeMode() : RouteMode::VpnAllSites;
+}
+
+void SecureAppSettingsRepository::setProfileRouteMode(RouteMode mode)
+{
+    m_profileMode = mode;
+}
+
 QVariantMap SecureAppSettingsRepository::manualVpnSites(RouteMode mode) const
 {
     return value("Conf/" + routeModeString(mode)).toMap();
@@ -577,6 +590,7 @@ bool SecureAppSettingsRepository::restoreAppConfig(const QByteArray &cfg)
 
 void SecureAppSettingsRepository::clearSettings()
 {
+    m_profileMode = RouteMode::VpnAllSites;
     auto uuid = getInstallationUuid(false);
     m_settings->clearSettings();
     m_settings->setValue("Conf/installationUuid", uuid);

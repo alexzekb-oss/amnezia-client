@@ -7803,4 +7803,75 @@ Remove the server from the app to continue.</source>
         <translation>Список сильно изменился. Обновите вручную для проверки.</translation>
     </message>
 </context>
+<context>
+    <name>NetworkProfileSettings</name>
+    <message>
+        <source>Network profiles</source>
+        <translation>Сетевые профили</translation>
+    </message>
+    <message>
+        <source>Apply once when the app detects a network in the foreground. Manual changes last until the network changes.</source>
+        <translation>Приложение выполняет действие один раз при обнаружении сети на переднем плане. Ручной выбор действует до смены сети.</translation>
+    </message>
+    <message>
+        <source>Mobile</source>
+        <translation>Моб. сеть</translation>
+    </message>
+    <message>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Current</source>
+        <translation>Текущая</translation>
+    </message>
+    <message>
+        <source>Mobile data</source>
+        <translation>Мобильная сеть</translation>
+    </message>
+    <message>
+        <source>Default for Wi-Fi, including hidden network names</source>
+        <translation>По умолчанию для Wi-Fi, в том числе если имя сети недоступно</translation>
+    </message>
+    <message>
+        <source>Wi-Fi: %1. Network names can be imitated.</source>
+        <translation>Wi-Fi: %1. Имя сети можно подделать.</translation>
+    </message>
+    <message>
+        <source>Connect to Wi-Fi and allow precise location to read its name. Android location services must be on.</source>
+        <translation>Подключитесь к Wi-Fi и разрешите доступ к точной геопозиции для чтения имени сети. Включите геолокацию Android.</translation>
+    </message>
+    <message>
+        <source>Allow reading Wi-Fi name</source>
+        <translation>Разрешить чтение имени Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Use Wi-Fi default</source>
+        <translation>По умолчанию для Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Keep manual control</source>
+        <translation>Управлять вручную</translation>
+    </message>
+    <message>
+        <source>Connect VPN</source>
+        <translation>Подключить VPN</translation>
+    </message>
+    <message>
+        <source>Disconnect VPN</source>
+        <translation>Отключить VPN</translation>
+    </message>
+    <message>
+        <source>VPN only for listed addresses</source>
+        <translation>Через VPN только адреса из списка</translation>
+    </message>
+    <message>
+        <source>VPN except for listed addresses</source>
+        <translation>Через VPN все адреса, кроме списка</translation>
+    </message>
+    <message>
+        <source>Changes apply on the next network transition or app restart. Routing actions start a disconnected VPN with the matching split list. They do not restart an active tunnel.</source>
+        <translation>Изменения вступят в силу при смене сети или перезапуске приложения. Режимы со списками подключают VPN с соответствующими правилами раздельного туннелирования. Активный туннель не перезапускается.</translation>
+    </message>
+</context>
 </TS>

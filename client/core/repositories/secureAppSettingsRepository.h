@@ -42,6 +42,8 @@ public:
     void addVpnSites(RouteMode mode, const QMap<QString, QStringList> &sites);
     void removeVpnSite(RouteMode mode, const QString &site);
     void removeAllVpnSites(RouteMode mode);
+    RouteMode connectionRouteMode() const;
+    void setProfileRouteMode(RouteMode mode);
     QVariantMap vpnSites(RouteMode mode) const;
     QVariantMap manualVpnSites(RouteMode mode) const;
     static constexpr int maxSubscriptions = 4;
@@ -140,6 +142,7 @@ private:
     QVariant value(const QString &key, const QVariant &defaultValue = QVariant()) const;
     void setValue(const QString &key, const QVariant &value);
 
+    RouteMode m_profileMode = RouteMode::VpnAllSites;
     SecureQSettings* m_settings;
 };
 

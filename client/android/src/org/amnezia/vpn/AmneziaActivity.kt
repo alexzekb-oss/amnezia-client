@@ -13,7 +13,10 @@ import android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
+import android.net.wifi.WifiManager
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
@@ -82,6 +85,33 @@ private const val KEY_PENDING_OPEN_FILE_URI = "pending_open_file_uri"
 private const val FILE_PROVIDER_AUTHORITY = "org.amnezia.vpn.qtprovider"
 
 class AmneziaActivity : QtActivity() {
+    @androidx.annotation.Keep
+    fun requestProfileWifiPermission() {
+        requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), 8074)
+    }
+
+    @androidx.annotation.Keep
+    @Suppress("DEPRECATION")
+    @SuppressLint("MissingPermission")
+    fun profileNetwork(): String {
+        val manager = getSystemService(ConnectivityManager::class.java) ?: return ""
+        val network = manager.activeNetwork ?: return ""
+        val caps = manager.getNetworkCapabilities(network) ?: return ""
+        if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return ""
+        val wifi = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+        val mobile = caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+        if (wifi == mobile) return ""
+        if (mobile) return "mobile"
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return "wifi"
+        val ssid = try {
+            applicationContext.getSystemService(WifiManager::class.java)?.connectionInfo?.ssid
+        } catch (_: SecurityException) {
+            null
+        }
+        if (ssid.isNullOrBlank() || ssid == WifiManager.UNKNOWN_SSID) return "wifi"
+        return "wifi:" + ssid.removeSurrounding("\"")
+    }
+
 
     private lateinit var mainScope: CoroutineScope
     private val qtInitialized = CompletableDeferred<Unit>()

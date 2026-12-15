@@ -8,6 +8,7 @@ import Style 1.0
 import "./"
 import "../Controls2"
 import "../Config"
+import "../Components"
 
 PageType {
     id: root
@@ -113,6 +114,12 @@ PageType {
                     onClicked: {
                         PageController.goToPage(PageEnum.PageSettingsAppSplitTunneling)
                     }
+                }
+
+                NetworkProfileSettings {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 16
+                    Layout.bottomMargin: 16
                 }
 
                 ListItemType {

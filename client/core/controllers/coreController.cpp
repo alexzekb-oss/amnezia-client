@@ -1,5 +1,6 @@
 #include "coreController.h"
 #include "siteListSubscriptionController.h"
+#include "networkProfileController.h"
 
 #include <QCoreApplication>
 #include <QDirIterator>
@@ -187,6 +188,40 @@ void CoreController::initControllers()
 {
     m_connectionUiController = new ConnectionUiController(m_connectionController, m_serversController, this);
     setQmlContextProperty("ConnectionController", m_connectionUiController);
+
+#ifdef Q_OS_ANDROID
+    auto *profiles = new NetworkProfileController(m_settings, m_appSettingsRepository, this);
+    setQmlContextProperty("NetworkProfiles", profiles);
+    connect(m_connectionUiController, &ConnectionUiController::connectButtonClicked, profiles, &NetworkProfileController::manualOverride);
+    connect(m_connectionUiController, &ConnectionUiController::connectionStateChanged, profiles, [this]() {
+        if (!m_connectionUiController->isConnectionInProgress()) {
+            m_appSettingsRepository->setProfileRouteMode(amnezia::RouteMode::VpnAllSites);
+        }
+    });
+    connect(profiles, &NetworkProfileController::actionRequested, this, [this](NetworkProfileController::Action action) {
+        if (m_connectionUiController->isConnectionInProgress()) {
+            return;
+        }
+        if (action == NetworkProfileController::Disconnect) {
+            if (m_connectionUiController->isConnected()) {
+                m_connectionUiController->closeConnection();
+            }
+            return;
+        }
+        if (m_connectionUiController->isConnected()) {
+            return;
+        }
+        if (action == NetworkProfileController::ForwardListed || action == NetworkProfileController::ExcludeListed) {
+            const auto mode = action == NetworkProfileController::ForwardListed ? amnezia::RouteMode::VpnOnlyForwardSites
+                                                                               : amnezia::RouteMode::VpnAllExceptSites;
+            m_appSettingsRepository->setProfileRouteMode(mode);
+        }
+        m_connectionUiController->toggleConnection();
+        if (!m_connectionUiController->isConnectionInProgress()) {
+            m_appSettingsRepository->setProfileRouteMode(amnezia::RouteMode::VpnAllSites);
+        }
+    });
+#endif
 
     if (m_engine) {
         m_focusController = new FocusController(m_engine, this);
