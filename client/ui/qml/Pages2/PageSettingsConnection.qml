@@ -116,6 +116,11 @@ PageType {
                     }
                 }
 
+                TunnelHealthSettings {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 16
+                }
+
                 NetworkProfileSettings {
                     Layout.fillWidth: true
                     Layout.topMargin: 16

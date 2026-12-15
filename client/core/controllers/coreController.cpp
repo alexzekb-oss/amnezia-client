@@ -1,6 +1,7 @@
 #include "coreController.h"
 #include "siteListSubscriptionController.h"
 #include "networkProfileController.h"
+#include "autoEventLog.h"
 
 #include <QCoreApplication>
 #include <QDirIterator>
@@ -192,23 +193,46 @@ void CoreController::initControllers()
 #ifdef Q_OS_ANDROID
     auto *profiles = new NetworkProfileController(m_settings, m_appSettingsRepository, this);
     setQmlContextProperty("NetworkProfiles", profiles);
+    auto *events = new AutoEventLog(this);
+    setQmlContextProperty("AutoEvents", events);
+    connect(AndroidController::instance(), &AndroidController::tunnelHealth, events, &AutoEventLog::healthResult);
+    connect(m_appSettingsRepository, &SecureAppSettingsRepository::settingsCleared, events, [events]() {
+        events->clear();
+        events->setRecoveryEnabled(false);
+    });
+    connect(profiles, &NetworkProfileController::networkChanged, events, [events]() { events->record(AutoEventLog::NetworkChanged); });
+    connect(m_connectionUiController, &ConnectionUiController::connectButtonClicked, events, [events]() {
+        events->record(AutoEventLog::ManualControl);
+    });
+    connect(m_connectionController, &ConnectionController::connectionStateChanged, events, [events](Vpn::ConnectionState state) {
+        switch (state) {
+        case Vpn::Connected: events->record(AutoEventLog::Connected); break;
+        case Vpn::Disconnected: events->record(AutoEventLog::Disconnected); break;
+        case Vpn::Reconnecting: events->record(AutoEventLog::Reconnecting); break;
+        case Vpn::Error: events->record(AutoEventLog::Error); break;
+        default: break;
+        }
+    });
     connect(m_connectionUiController, &ConnectionUiController::connectButtonClicked, profiles, &NetworkProfileController::manualOverride);
     connect(m_connectionUiController, &ConnectionUiController::connectionStateChanged, profiles, [this]() {
         if (!m_connectionUiController->isConnectionInProgress()) {
             m_appSettingsRepository->setProfileRouteMode(amnezia::RouteMode::VpnAllSites);
         }
     });
-    connect(profiles, &NetworkProfileController::actionRequested, this, [this](NetworkProfileController::Action action) {
+    connect(profiles, &NetworkProfileController::actionRequested, this, [this, events](NetworkProfileController::Action action) {
         if (m_connectionUiController->isConnectionInProgress()) {
+            events->record(AutoEventLog::ProfileSkipped);
             return;
         }
         if (action == NetworkProfileController::Disconnect) {
             if (m_connectionUiController->isConnected()) {
+                events->record(AutoEventLog::ProfileDisconnect);
                 m_connectionUiController->closeConnection();
             }
             return;
         }
         if (m_connectionUiController->isConnected()) {
+            events->record(AutoEventLog::ProfileSkipped);
             return;
         }
         if (action == NetworkProfileController::ForwardListed || action == NetworkProfileController::ExcludeListed) {
@@ -216,6 +240,7 @@ void CoreController::initControllers()
                                                                                : amnezia::RouteMode::VpnAllExceptSites;
             m_appSettingsRepository->setProfileRouteMode(mode);
         }
+        events->record(AutoEventLog::ProfileConnect);
         m_connectionUiController->toggleConnection();
         if (!m_connectionUiController->isConnectionInProgress()) {
             m_appSettingsRepository->setProfileRouteMode(amnezia::RouteMode::VpnAllSites);
@@ -263,7 +288,13 @@ void CoreController::initControllers()
 
     QList<SiteListSubscriptionController *> subscriptions;
     for (int i = 0; i < SecureAppSettingsRepository::maxSubscriptions; ++i) {
-        subscriptions.append(new SiteListSubscriptionController(m_appSettingsRepository, this, nullptr, i));
+        auto *subscription = new SiteListSubscriptionController(m_appSettingsRepository, this, nullptr, i);
+        subscriptions.append(subscription);
+#ifdef Q_OS_ANDROID
+        connect(subscription, &SiteListSubscriptionController::updated, events, [events]() { events->record(AutoEventLog::SubscriptionSaved); });
+        connect(subscription, &SiteListSubscriptionController::updateFailed, events, [events]() { events->record(AutoEventLog::SubscriptionFailed); });
+        connect(subscription, &SiteListSubscriptionController::reviewRequired, events, [events]() { events->record(AutoEventLog::SubscriptionReview); });
+#endif
     }
     m_ipSplitTunnelingUiController = new IpSplitTunnelingUiController(m_ipSplitTunnelingController,
                                                                       m_ipSplitTunnelingModel, subscriptions, this);

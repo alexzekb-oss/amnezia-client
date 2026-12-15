@@ -32,6 +32,7 @@ public slots:
 
 signals:
     void changed();
+    void networkChanged();
     void actionRequested(Action action);
 
 private:

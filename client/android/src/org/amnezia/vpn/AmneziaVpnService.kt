@@ -102,6 +102,10 @@ open class AmneziaVpnService : VpnService() {
     private var trafficStatsUpdateJob: Job? = null
     // private var statisticsSendingJob: Job? = null
     private lateinit var networkState: NetworkState
+    private var monitorTunnel = false
+    private val health = TunnelHealth(this, { result ->
+        clientMessengers.send { ServiceEvent.HEALTH.packToMessage().apply { arg1 = result } }
+    }, ::reconnect)
     private lateinit var trafficStats: TrafficStats
     private var controlReceiver: BroadcastReceiver? = null
     private var notificationStateReceiver: BroadcastReceiver? = null
@@ -378,9 +382,11 @@ open class AmneziaVpnService : VpnService() {
 
                 VpnStateStore.store { VpnState(protocolState, serverName, serverIndex, vpnProto) }
 
+                health.stop()
                 when (protocolState) {
                     CONNECTED -> {
                         networkState.bindNetworkListener()
+                        if (monitorTunnel && isConnected && recoveryFlag.exists()) health.start(mainScope)
                         // if (isActivityConnected) launchSendingStatistics()
                         launchTrafficStatsUpdate()
                     }
@@ -512,6 +518,9 @@ open class AmneziaVpnService : VpnService() {
             return
         }
 
+        health.reset()
+        monitorTunnel = (vpnProto == VpnProto.AWG || vpnProto == VpnProto.WIREGUARD) &&
+            config.optInt("splitTunnelType") == 0 && config.optInt("appSplitTunnelType") == 0
         protocolState.value = CONNECTING
 
         if (!checkPermission()) {

@@ -29,6 +29,9 @@ public:
 
 signals:
     void changed();
+    void updateFailed();
+    void updated();
+    void reviewRequired();
 
 private:
     void reset();

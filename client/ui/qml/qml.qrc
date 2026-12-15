@@ -23,6 +23,7 @@
         <file>Components/HomeInfoButton.qml</file>
         <file>Components/HomeSplitTunnelingDrawer.qml</file>
         <file>Components/NetworkProfileSettings.qml</file>
+        <file>Components/TunnelHealthSettings.qml</file>
         <file>Components/SiteListSubscription.qml</file>
         <file>Components/InstalledAppsDrawer.qml</file>
         <file>Components/QuestionDrawer.qml</file>

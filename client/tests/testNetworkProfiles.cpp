@@ -3,6 +3,7 @@
 #include <QUuid>
 
 #include "core/controllers/networkProfileController.h"
+#include "core/controllers/autoEventLog.h"
 #include "core/repositories/secureAppSettingsRepository.h"
 
 class TestNetworkProfiles : public QObject
@@ -81,6 +82,21 @@ private slots:
         profiles.observe("mobile");
         profiles.observe("mobile");
         QCOMPARE(spy.size(), 0);
+    }
+
+    void eventLog()
+    {
+        AutoEventLog log;
+        log.healthResult(-1);
+        log.healthResult(4);
+        QVERIFY(log.entries().isEmpty());
+        for (int i = 0; i < 120; ++i) {
+            log.healthResult(i % 4);
+        }
+        QCOMPARE(log.entries().size(), 100);
+        QVERIFY(log.entries().first().endsWith("Tunnel recovery requested"));
+        log.clear();
+        QVERIFY(log.entries().isEmpty());
     }
 
     void temporaryRouting()

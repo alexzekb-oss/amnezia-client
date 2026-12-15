@@ -77,6 +77,7 @@ signals:
     void status(ConnectionState state);
     void serviceDisconnected();
     void serviceError();
+    void tunnelHealth(int result);
     void vpnPermissionRejected();
     void notificationStateChanged();
     void vpnStateChanged(ConnectionState state);
@@ -113,6 +114,7 @@ private:
     // JNI functions called by Android
     static void onStatus(JNIEnv *env, jobject thiz, jint stateCode);
     static void onServiceDisconnected(JNIEnv *env, jobject thiz);
+    static void onTunnelHealth(JNIEnv *, jobject, jint result);
     static void onServiceError(JNIEnv *env, jobject thiz);
     static void onVpnPermissionRejected(JNIEnv *env, jobject thiz);
     static void onNotificationStateChanged(JNIEnv *env, jobject thiz);

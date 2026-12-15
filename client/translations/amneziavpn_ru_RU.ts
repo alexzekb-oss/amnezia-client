@@ -7874,4 +7874,102 @@ Remove the server from the app to continue.</source>
         <translation>Изменения вступят в силу при смене сети или перезапуске приложения. Режимы со списками подключают VPN с соответствующими правилами раздельного туннелирования. Активный туннель не перезапускается.</translation>
     </message>
 </context>
+<context>
+    <name>TunnelHealthSettings</name>
+    <message>
+        <source>Check and recover VPN</source>
+        <translation>Проверять и восстанавливать VPN</translation>
+    </message>
+    <message>
+        <source>From the next connection, check TLS on 1.1.1.1 and, if needed, 8.8.8.8. Retry after three failures, at most twice per session.</source>
+        <translation>Со следующего подключения проверять TLS на 1.1.1.1 и при необходимости на 8.8.8.8. После трёх неудачных проверок переподключаться не более двух раз за сеанс.</translation>
+    </message>
+    <message>
+        <source>Requires Android 11+, full-tunnel AmneziaWG or WireGuard and Android’s Block connections without VPN. This system setting affects all apps.</source>
+        <translation>Требуются Android 11+, AmneziaWG или WireGuard без раздельного туннелирования и настройка Android «Блокировать соединения без VPN». Она действует на все приложения.</translation>
+    </message>
+    <message>
+        <source>Event log</source>
+        <translation>Журнал событий</translation>
+    </message>
+    <message>
+        <source>Last 100 events in memory while the app runs</source>
+        <translation>Последние 100 событий в памяти во время работы приложения</translation>
+    </message>
+    <message>
+        <source>No events yet</source>
+        <translation>Событий пока нет</translation>
+    </message>
+    <message>
+        <source>Clear event log</source>
+        <translation>Очистить журнал</translation>
+    </message>
+</context>
+<context>
+    <name>AutoEventLog</name>
+    <message>
+        <source>Probe skipped: check Android lockdown and VPN routes</source>
+        <translation>Проверка пропущена. Проверьте блокировку соединений без VPN и маршруты</translation>
+    </message>
+    <message>
+        <source>Tunnel TLS check passed</source>
+        <translation>Проверка TLS через VPN прошла успешно</translation>
+    </message>
+    <message>
+        <source>Both tunnel checks failed</source>
+        <translation>Обе проверки туннеля не прошли</translation>
+    </message>
+    <message>
+        <source>Tunnel recovery requested</source>
+        <translation>Запрошено восстановление туннеля</translation>
+    </message>
+    <message>
+        <source>Network detected or changed</source>
+        <translation>Обнаружена сеть или смена сети</translation>
+    </message>
+    <message>
+        <source>Profile requested a connection</source>
+        <translation>Профиль запросил подключение</translation>
+    </message>
+    <message>
+        <source>Profile requested disconnection</source>
+        <translation>Профиль запросил отключение</translation>
+    </message>
+    <message>
+        <source>Profile skipped: VPN already active or changing state</source>
+        <translation>Профиль пропущен. VPN уже активен или меняет состояние</translation>
+    </message>
+    <message>
+        <source>VPN connected</source>
+        <translation>VPN подключён</translation>
+    </message>
+    <message>
+        <source>VPN disconnected</source>
+        <translation>VPN отключён</translation>
+    </message>
+    <message>
+        <source>VPN connection failed</source>
+        <translation>Ошибка подключения VPN</translation>
+    </message>
+    <message>
+        <source>Subnet subscription saved</source>
+        <translation>Подписка на подсети сохранена</translation>
+    </message>
+    <message>
+        <source>Subnet update failed or requires review</source>
+        <translation>Не удалось обновить подсети или требуется проверка</translation>
+    </message>
+    <message>
+        <source>Subnet list awaiting confirmation</source>
+        <translation>Список подсетей ожидает подтверждения</translation>
+    </message>
+    <message>
+        <source>Manual VPN control</source>
+        <translation>Ручное управление VPN</translation>
+    </message>
+    <message>
+        <source>VPN reconnecting</source>
+        <translation>Повторное подключение VPN</translation>
+    </message>
+</context>
 </TS>

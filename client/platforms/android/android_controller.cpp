@@ -91,6 +91,7 @@ bool AndroidController::initialize()
     const JNINativeMethod methods[] = {
         {"onStatus", "(I)V", reinterpret_cast<void *>(onStatus)},
         {"onServiceDisconnected", "()V", reinterpret_cast<void *>(onServiceDisconnected)},
+        {"onTunnelHealth", "(I)V", reinterpret_cast<void *>(onTunnelHealth)},
         {"onServiceError", "()V", reinterpret_cast<void *>(onServiceError)},
         {"onVpnPermissionRejected", "()V", reinterpret_cast<void *>(onVpnPermissionRejected)},
         {"onNotificationStateChanged", "()V", reinterpret_cast<void *>(onNotificationStateChanged)},
@@ -581,6 +582,11 @@ void AndroidController::onServiceDisconnected(JNIEnv *env, jobject thiz)
 }
 
 // static
+void AndroidController::onTunnelHealth(JNIEnv *, jobject, jint result)
+{
+    emit AndroidController::instance()->tunnelHealth(result);
+}
+
 void AndroidController::onServiceError(JNIEnv *env, jobject thiz)
 {
     Q_UNUSED(env);

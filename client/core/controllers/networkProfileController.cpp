@@ -125,6 +125,7 @@ void NetworkProfileController::observe(const QString &network)
     const bool skip = m_manual;
     m_manual = false;
     m_network = network;
+    emit networkChanged();
     emit changed();
     if (skip) {
         return;

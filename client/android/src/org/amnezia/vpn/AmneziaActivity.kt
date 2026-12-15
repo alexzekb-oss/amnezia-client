@@ -86,6 +86,18 @@ private const val FILE_PROVIDER_AUTHORITY = "org.amnezia.vpn.qtprovider"
 
 class AmneziaActivity : QtActivity() {
     @androidx.annotation.Keep
+    fun recoveryEnabled(): Boolean = recoveryFlag.exists()
+
+    @androidx.annotation.Keep
+    fun setRecoveryEnabled(enabled: Boolean) {
+        try {
+            if (enabled) recoveryFlag.createNewFile() else recoveryFlag.delete()
+        } catch (_: IOException) {
+            Log.w(TAG, "Cannot change recovery preference")
+        }
+    }
+
+    @androidx.annotation.Keep
     fun requestProfileWifiPermission() {
         requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), 8074)
     }
@@ -159,6 +171,8 @@ class AmneziaActivity : QtActivity() {
                             QtAndroidController.onStatisticsUpdate(rxBytes, txBytes)
                         }
                     }
+
+                    ServiceEvent.HEALTH -> QtAndroidController.onTunnelHealth(msg.arg1)
 
                     ServiceEvent.ERROR -> {
                         msg.data?.getString(MSG_ERROR)?.let { error ->

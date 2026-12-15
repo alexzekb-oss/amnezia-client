@@ -243,6 +243,7 @@ void SiteListSubscriptionController::finish(QNetworkReply *reply, const QUrl &ur
                             { "removed", removed.size() } };
     if (newSource || largeChange) {
         m_pending = candidate;
+        emit reviewRequired();
         emit changed();
     } else {
         save(candidate);
@@ -252,6 +253,7 @@ void SiteListSubscriptionController::finish(QNetworkReply *reply, const QUrl &ur
 void SiteListSubscriptionController::fail(const QString &message)
 {
     m_error = message;
+    emit updateFailed();
     if (m_current.value("automatic").toBool() && m_settings->isSitesSplitTunnelingEnabled()) {
         m_timer.start(60 * 60 * 1000);
     }
@@ -279,6 +281,9 @@ void SiteListSubscriptionController::save(const QVariantMap &subscription)
         return;
     }
     m_settings->setSiteSubscription(m_mode, subscription, m_index);
+    if (m_current.value("checked") != subscription.value("checked")) {
+        emit updated();
+    }
     m_current = subscription;
     discard();
 }
