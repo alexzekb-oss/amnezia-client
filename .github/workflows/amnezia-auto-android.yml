@@ -12,6 +12,7 @@ jobs:
     env:
       QT_VERSION: '6.10.3'
       QT_MODULES: 'qtremoteobjects qt5compat qtimageformats qtshadertools'
+      AMNEZIA_AUTO_APPLICATION_ID: org.amnezia.vpn.auto
       APP_ANDROID_MIN_SDK: '30'
       APP_ANDROID_VERSION_CODE_OFFSET: '1'
       ANDROID_NDK_VERSION: '27.0.11718014'
@@ -46,6 +47,8 @@ jobs:
           arch: android_arm64_v8a
           modules: ${{ env.QT_MODULES }}
           dir: ${{ runner.temp }}
+      - name: Set launcher name for the standalone build
+        run: sed -i 's/-- %%INSERT_APP_NAME%% --/Amnezia Auto/g' client/android/AndroidManifest.xml
       - name: Generate temporary test signing key
         run: keytool -genkeypair -keystore "$RUNNER_TEMP/test.jks" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 365 -dname "CN=Amnezia Auto Test" -storetype JKS
       - name: Prefer Google's Maven Central mirror for Android and included Gradle plugins
@@ -70,10 +73,26 @@ jobs:
           QT_ANDROID_KEYSTORE_STORE_PASS: android
           QT_ANDROID_KEYSTORE_KEY_PASS: android
         run: deploy/build.sh -t android --abi arm64-v8a --sign
-      - name: Upload test APK outputs
+      - name: Verify the signed ARM64 installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          apk=deploy/build/client/android-build/build/outputs/apk/release/android-build-release-signed.apk
+          "$tools/apksigner" verify --verbose --print-certs "$apk"
+          "$tools/zipalign" -c 4 "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='$AMNEZIA_AUTO_APPLICATION_ID'" "$RUNNER_TEMP/badging.txt"
+          grep -F "application-label:'Amnezia Auto'" "$RUNNER_TEMP/badging.txt"
+          grep -F "native-code: 'arm64-v8a'" "$RUNNER_TEMP/badging.txt"
+          "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/manifest.txt"
+          grep -F "$AMNEZIA_AUTO_APPLICATION_ID.qtprovider" "$RUNNER_TEMP/manifest.txt"
+          cp "$apk" Amnezia-Auto-arm64.apk
+          sha256sum Amnezia-Auto-arm64.apk
+      - name: Upload verified installer
         uses: actions/upload-artifact@v4
         with:
           name: amnezia-auto-arm64-test
-          path: deploy/build/client/android-build/**/*.apk
+          path: Amnezia-Auto-arm64.apk
           if-no-files-found: error
           retention-days: 7

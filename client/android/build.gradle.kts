@@ -37,7 +37,7 @@ android {
     val abiList = qtTargetAbiList.split(",")
 
     defaultConfig {
-        applicationId = "org.amnezia.vpn"
+        applicationId = providers.environmentVariable("AMNEZIA_AUTO_APPLICATION_ID").orElse("org.amnezia.vpn").get()
         targetSdk = qtTargetSdkVersion.toInt()
 
         // keeps language resources for only the locales specified below
