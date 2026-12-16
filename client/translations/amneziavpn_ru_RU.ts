@@ -7838,8 +7838,52 @@ Remove the server from the app to continue.</source>
         <translation>Wi-Fi: %1. Имя сети можно подделать.</translation>
     </message>
     <message>
-        <source>Connect to Wi-Fi and allow precise location to read its name. Android location services must be on.</source>
-        <translation>Подключитесь к Wi-Fi и разрешите доступ к точной геопозиции для чтения имени сети. Включите геолокацию Android.</translation>
+        <source>Mobile data is active. Connect to Wi-Fi to see its name.</source>
+        <translation>Сейчас используется мобильная сеть. Чтобы увидеть имя Wi-Fi, подключитесь к Wi-Fi.</translation>
+    </message>
+    <message>
+        <source>Allow precise location to read the connected Wi-Fi name.</source>
+        <translation>Разрешите доступ к точной геопозиции для чтения имени подключённой сети Wi-Fi.</translation>
+    </message>
+    <message>
+        <source>Precise location is unavailable. Check the app permissions.</source>
+        <translation>Нет доступа к точной геопозиции. Проверьте разрешения приложения.</translation>
+    </message>
+    <message>
+        <source>Wi-Fi is connected. Turn on Android location services to see its name.</source>
+        <translation>Wi-Fi подключён. Чтобы увидеть имя сети, включите геолокацию Android.</translation>
+    </message>
+    <message>
+        <source>Android has not provided the Wi-Fi name. The default Wi-Fi rule applies.</source>
+        <translation>Android не передал имя сети. Действует правило Wi-Fi по умолчанию.</translation>
+    </message>
+    <message>
+        <source>No active network.</source>
+        <translation>Нет активной сети.</translation>
+    </message>
+    <message>
+        <source>Cannot identify the active network. No profile applied.</source>
+        <translation>Не удалось однозначно определить активную сеть. Профиль не применён.</translation>
+    </message>
+    <message>
+        <source>Waiting for Android to confirm internet access.</source>
+        <translation>Ожидание подтверждения доступа к интернету от Android.</translation>
+    </message>
+    <message>
+        <source>Checking the current network…</source>
+        <translation>Проверяем текущую сеть…</translation>
+    </message>
+    <message>
+        <source>Open app settings</source>
+        <translation>Открыть настройки приложения</translation>
+    </message>
+    <message>
+        <source>Open location settings</source>
+        <translation>Открыть настройки геолокации</translation>
+    </message>
+    <message>
+        <source>Open Wi-Fi settings</source>
+        <translation>Открыть настройки Wi-Fi</translation>
     </message>
     <message>
         <source>Allow reading Wi-Fi name</source>

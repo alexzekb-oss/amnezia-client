@@ -99,6 +99,31 @@ private slots:
         QVERIFY(log.entries().isEmpty());
     }
 
+    void networkStatus()
+    {
+        Profile profiles(&storage, &settings, this);
+        profiles.setEnabled(true);
+        profiles.setAction("mobile", Profile::Connect);
+        QSignalSpy spy(&profiles, &Profile::actionRequested);
+        profiles.updateReading("mobile|mobile");
+        QCOMPARE(profiles.networkStatus(), "mobile");
+        QVERIFY(profiles.wifiName().isEmpty());
+        profiles.updateReading("mobile|mobile");
+        QCOMPARE(spy.size(), 1);
+        for (const auto &status : QStringList { "permission", "denied", "location", "hidden" }) {
+            profiles.updateReading(status + "|wifi");
+            QCOMPARE(profiles.networkStatus(), status);
+            QVERIFY(profiles.wifiName().isEmpty());
+        }
+        profiles.updateReading("known|wifi:test|guest");
+        QVERIFY(profiles.wifiName().isEmpty());
+        profiles.updateReading("known|wifi:test|guest");
+        QCOMPARE(profiles.wifiName(), "test|guest");
+        profiles.updateReading("ambiguous|");
+        QVERIFY(profiles.wifiName().isEmpty());
+        QCOMPARE(spy.size(), 1);
+    }
+
     void temporaryRouting()
     {
         settings.setRouteMode(RouteMode::VpnOnlyForwardSites);

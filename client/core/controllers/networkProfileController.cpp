@@ -19,16 +19,21 @@ NetworkProfileController::NetworkProfileController(SecureQSettings *storage, Sec
     connect(settings, &SecureAppSettingsRepository::settingsCleared, this, &NetworkProfileController::updateMonitoring);
 #ifdef Q_OS_ANDROID
     m_timer.setInterval(5000);
-    connect(&m_timer, &QTimer::timeout, this, [this]() {
+    const auto refresh = [this]() {
+        if (!enabled()) {
+            return;
+        }
         if (QGuiApplication::applicationState() != Qt::ApplicationActive) {
-            observe({ });
+            updateReading({ });
             return;
         }
         const auto activity = AndroidUtils::getActivity();
         if (activity.isValid()) {
-            observe(activity.callObjectMethod("profileNetwork", "()Ljava/lang/String;").toString());
+            updateReading(activity.callObjectMethod("profileNetwork", "()Ljava/lang/String;").toString());
         }
-    });
+    };
+    connect(&m_timer, &QTimer::timeout, this, refresh);
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, refresh);
 #endif
     updateMonitoring();
 }
@@ -46,6 +51,7 @@ void NetworkProfileController::setEnabled(bool enabled)
 
 void NetworkProfileController::updateMonitoring()
 {
+    m_status.clear();
     m_network.clear();
     m_candidate.clear();
     m_manual = false;
@@ -54,9 +60,28 @@ void NetworkProfileController::updateMonitoring()
         m_timer.start();
     } else {
         m_timer.stop();
+        const auto activity = AndroidUtils::getActivity();
+        if (activity.isValid()) {
+            activity.callMethod<void>("stopProfileNetwork", "()V");
+        }
     }
 #endif
     emit changed();
+}
+
+QString NetworkProfileController::networkStatus() const
+{
+    return m_status;
+}
+
+void NetworkProfileController::updateReading(const QString &reading)
+{
+    const auto previous = m_status;
+    m_status = reading.section('|', 0, 0);
+    observe(reading.section('|', 1));
+    if (previous != m_status) {
+        emit changed();
+    }
 }
 
 QString NetworkProfileController::wifiName() const
@@ -150,6 +175,15 @@ void NetworkProfileController::requestWifiPermission()
 #ifdef Q_OS_ANDROID
     AndroidUtils::runOnAndroidThreadAsync([]() {
         AndroidUtils::getActivity().callMethod<void>("requestProfileWifiPermission", "()V");
+    });
+#endif
+}
+
+void NetworkProfileController::openWifiSettings()
+{
+#ifdef Q_OS_ANDROID
+    AndroidUtils::runOnAndroidThreadAsync([]() {
+        AndroidUtils::getActivity().callMethod<void>("openProfileWifiSettings", "()V");
     });
 #endif
 }

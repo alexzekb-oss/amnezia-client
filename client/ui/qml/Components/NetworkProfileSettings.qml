@@ -10,6 +10,7 @@ ColumnLayout {
     readonly property var profiles: Qt.platform.os === "android" ? NetworkProfiles : null
     readonly property var keys: ["mobile", "wifi", "current"]
     readonly property string profile: keys[selector.currentIndex]
+    readonly property string status: profiles ? profiles.networkStatus : ""
     readonly property bool known: profiles && profiles.wifiName !== ""
 
     visible: profiles !== null
@@ -41,16 +42,32 @@ ColumnLayout {
                 if (root.profile === "mobile") return qsTr("Mobile data")
                 if (root.profile === "wifi") return qsTr("Default for Wi-Fi, including hidden network names")
                 if (root.known) return qsTr("Wi-Fi: %1. Network names can be imitated.").arg(root.profiles.wifiName)
-                return qsTr("Connect to Wi-Fi and allow precise location to read its name. Android location services must be on.")
+                if (root.status === "mobile") return qsTr("Mobile data is active. Connect to Wi-Fi to see its name.")
+                if (root.status === "permission") return qsTr("Allow precise location to read the connected Wi-Fi name.")
+                if (root.status === "denied") return qsTr("Precise location is unavailable. Check the app permissions.")
+                if (root.status === "location") return qsTr("Wi-Fi is connected. Turn on Android location services to see its name.")
+                if (root.status === "hidden") return qsTr("Android has not provided the Wi-Fi name. The default Wi-Fi rule applies.")
+                if (root.status === "offline") return qsTr("No active network.")
+                if (root.status === "ambiguous") return qsTr("Cannot identify the active network. No profile applied.")
+                if (root.status === "unvalidated") return qsTr("Waiting for Android to confirm internet access.")
+                return qsTr("Checking the current network…")
             }
         }
 
         ButtonType {
             Layout.fillWidth: true
-            visible: root.profile === "current" && !root.known
+            visible: root.profile === "current" && ["permission", "denied", "location", "mobile", "offline", "hidden"].includes(root.status)
             variant: ButtonType.Text
-            text: qsTr("Allow reading Wi-Fi name")
-            onClicked: root.profiles.requestWifiPermission()
+            text: {
+                if (root.status === "permission") return qsTr("Allow reading Wi-Fi name")
+                if (root.status === "denied") return qsTr("Open app settings")
+                if (root.status === "location") return qsTr("Open location settings")
+                return qsTr("Open Wi-Fi settings")
+            }
+            onClicked: {
+                if (["mobile", "offline", "hidden"].includes(root.status)) root.profiles.openWifiSettings()
+                else root.profiles.requestWifiPermission()
+            }
         }
 
         Repeater {
